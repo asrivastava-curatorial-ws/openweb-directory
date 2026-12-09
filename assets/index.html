@@ -1,0 +1,436 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>OpenWeb Directory</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath fill='%232f81f7' d='M1 3.5A1.5 1.5 0 0 1 2.5 2h3.6l1.5 1.5h5.9A1.5 1.5 0 0 1 15 5v7.5a1.5 1.5 0 0 1-1.5 1.5h-11A1.5 1.5 0 0 1 1 12.5z'/%3E%3C/svg%3E">
+<style>
+@font-face{font-family:"JetBrains Mono";src:url(/font/regular.woff2) format("woff2");font-weight:400;font-display:swap}
+@font-face{font-family:"JetBrains Mono";src:url(/font/bold.woff2) format("woff2");font-weight:700;font-display:swap}
+:root{--bg:#0d1117;--bg2:#161b22;--bg3:#21262d;--line:#30363d;--fg:#e6edf3;--mut:#8b949e;--acc:#2f81f7;--acc2:#1f6feb;--ok:#3fb950;--warn:#d29922;--bad:#f85149;--r:6px}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%}
+body{background:var(--bg);color:var(--fg);font:13px/1.55 "JetBrains Mono",ui-monospace,SFMono-Regular,Menlo,Consolas,monospace}
+a{color:var(--acc);text-decoration:none}a:hover{text-decoration:underline}
+button,input,select,textarea{font:inherit;color:inherit}
+.btn{background:var(--bg3);border:1px solid var(--line);border-radius:var(--r);padding:5px 12px;cursor:pointer;white-space:nowrap}
+.btn:hover{border-color:#8b949e}.btn.pri{background:#238636;border-color:#2ea043;color:#fff}.btn.pri:hover{background:#2ea043}
+.btn.danger{color:var(--bad)}.btn.danger:hover{background:#3d1d20;border-color:var(--bad)}
+.btn.sm{padding:1px 8px;font-size:12px}.btn:disabled{opacity:.5;cursor:default}
+.ico{background:none;border:0;color:var(--mut);cursor:pointer;padding:2px 5px;border-radius:4px;font-size:13px}
+.ico:hover{color:var(--fg);background:var(--bg3)}.ico.del:hover{color:var(--bad)}
+input[type=text],input[type=url],input[type=search],select,textarea{background:var(--bg);border:1px solid var(--line);border-radius:var(--r);padding:6px 10px;outline:none;width:100%}
+input:focus,select:focus,textarea:focus{border-color:var(--acc);box-shadow:0 0 0 3px #1f6feb40}
+input[type=checkbox],input[type=radio]{-webkit-appearance:none;appearance:none;width:15px;height:15px;margin:0;cursor:pointer;flex:none;border:1px solid #6e7681;border-radius:4px;background:var(--bg);display:inline-grid;place-content:center;vertical-align:middle}
+input[type=radio]{border-radius:50%}
+input[type=checkbox]:hover,input[type=radio]:hover{border-color:var(--fg)}
+input[type=checkbox]:checked,input[type=radio]:checked{background:var(--acc2);border-color:var(--acc)}
+input[type=checkbox]:checked::after{content:"";width:7px;height:3px;border:2px solid #fff;border-top:0;border-right:0;transform:translateY(-1px) rotate(-45deg)}
+input[type=radio]:checked::after{content:"";width:6px;height:6px;border-radius:50%;background:#fff}
+input[type=checkbox]:focus-visible,input[type=radio]:focus-visible{outline:2px solid var(--acc);outline-offset:1px}
+header{position:sticky;top:0;z-index:5;display:flex;gap:10px;align-items:center;padding:10px 16px;background:var(--bg2);border-bottom:1px solid var(--line)}
+header h1{font-size:15px;margin:0 8px 0 0;display:flex;gap:8px;align-items:center;white-space:nowrap}
+header h1 svg{width:18px;height:18px;fill:var(--acc)}
+#q{max-width:520px}
+.grow{flex:1}
+#menu{display:none}
+.wrap{display:grid;grid-template-columns:290px 1fr;min-height:calc(100vh - 53px)}
+aside{border-right:1px solid var(--line);background:var(--bg);padding:10px 8px 80px;position:sticky;top:53px;height:calc(100vh - 53px);overflow:auto}
+aside .stat{color:var(--mut);font-size:12px;padding:4px 10px 10px}
+aside input{margin:0 0 8px}
+.cat{display:flex;align-items:center;gap:8px;width:100%;text-align:left;padding:5px 10px;border:0;background:none;border-radius:var(--r);cursor:pointer}
+.cat:hover{background:var(--bg3)}.cat.on{background:var(--bg3);box-shadow:inset 2px 0 0 var(--acc)}
+.cat span:first-child{flex:1;overflow:hidden;text-overflow:ellipsis}.cat .n{color:var(--mut);font-size:12px}
+main{padding:18px 24px 120px;min-width:0}
+.head{display:flex;gap:14px;align-items:flex-start;margin-bottom:14px}
+.head h2{margin:0;font-size:20px;display:flex;gap:10px;align-items:center}
+.head p{margin:4px 0 0;color:var(--mut);max-width:900px}
+.head>div:first-child{flex:1;min-width:0}
+.tools{display:flex;gap:6px;flex-wrap:wrap;margin-left:auto;flex:none}
+details.sec{border:1px solid var(--line);border-radius:var(--r);margin:0 0 8px;background:var(--bg)}
+details.sec>summary{list-style:none;display:flex;gap:10px;align-items:center;padding:7px 12px;background:var(--bg2);cursor:pointer;border-radius:var(--r)}
+details.sec[open]>summary{border-bottom:1px solid var(--line);border-radius:var(--r) var(--r) 0 0}
+details.sec>summary::-webkit-details-marker{display:none}
+details.sec>summary .car{color:var(--mut);transition:transform .15s;width:10px}
+details.sec[open]>summary .car{transform:rotate(90deg)}
+summary .t{flex:1;font-weight:700;overflow:hidden;text-overflow:ellipsis}
+summary .n{color:var(--mut);font-size:12px;background:var(--bg3);border-radius:10px;padding:0 8px}
+summary .act{display:flex;gap:2px;opacity:.55}summary:hover .act{opacity:1}
+ul.links{list-style:none;margin:0;padding:0}
+ul.links li{display:flex;gap:10px;align-items:flex-start;padding:6px 12px;border-top:1px solid #21262d}
+ul.links li:first-child{border-top:0}
+ul.links li:hover{background:#161b2280}
+ul.links li.sel{background:#1f6feb1a}
+.lk{flex:1;min-width:0}
+.lk .tt{display:flex;gap:8px;align-items:baseline;flex-wrap:wrap}
+.lk .host{color:var(--mut);font-size:12px}
+.lk .d{color:var(--mut);font-size:12px;margin-top:1px;overflow-wrap:anywhere}
+.tag{font-size:11px;border:1px solid var(--line);border-radius:10px;padding:0 7px;color:var(--mut)}
+.tag.warn{color:var(--warn);border-color:#9e6a03}.tag.loc{color:#a5d6ff;border-color:#1f6feb80}
+li .act{display:flex;gap:2px;opacity:0}li:hover .act,li:focus-within .act{opacity:1}
+.empty{border:1px dashed var(--line);border-radius:var(--r);padding:40px 24px;text-align:center;color:var(--mut)}
+.empty h2{color:var(--fg);margin:0 0 6px}
+.empty .btns{display:flex;gap:8px;justify-content:center;margin-top:16px;flex-wrap:wrap}
+.more{text-align:center;padding:10px}
+#selbar{position:fixed;left:50%;transform:translateX(-50%);bottom:16px;z-index:8;display:none;gap:8px;align-items:center;background:var(--bg2);border:1px solid var(--acc2);border-radius:10px;padding:8px 12px;box-shadow:0 8px 24px #010409cc}
+#selbar.on{display:flex}#selbar b{color:var(--acc)}
+dialog{background:var(--bg2);color:var(--fg);border:1px solid var(--line);border-radius:10px;padding:0;width:min(640px,94vw);box-shadow:0 16px 48px #010409}
+dialog::backdrop{background:#010409b3}
+dialog form{padding:18px 20px;display:grid;gap:12px}
+dialog h3{margin:0;font-size:15px}
+dialog label{display:grid;gap:4px;color:var(--mut);font-size:12px}
+dialog .row{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+dialog .foot{display:flex;gap:8px;justify-content:flex-end;margin-top:4px}
+.opt{display:flex;gap:10px;align-items:flex-start;padding:8px 10px;border:1px solid var(--line);border-radius:var(--r);cursor:pointer;color:var(--fg);font-size:13px}
+.opt:hover{border-color:#8b949e}.opt input{margin-top:3px}
+.opt small{display:block;color:var(--mut);font-size:11.5px;line-height:1.45}
+.opts{display:grid;gap:6px;max-height:300px;overflow:auto;padding-right:2px}
+.drop{border:1px dashed var(--line);border-radius:var(--r);padding:18px;text-align:center;color:var(--mut)}
+.drop.over{border-color:var(--acc);background:#1f6feb14}
+.log{font-size:12px;color:var(--mut);white-space:pre-wrap;max-height:160px;overflow:auto}
+.log .ok{color:var(--ok)}.log .err{color:var(--bad)}
+.note{color:var(--mut);font-size:12px}
+#toast{position:fixed;bottom:70px;left:50%;transform:translateX(-50%);background:var(--bg3);border:1px solid var(--line);border-radius:var(--r);padding:8px 14px;opacity:0;transition:opacity .2s;pointer-events:none;z-index:20}
+#toast.on{opacity:1}
+kbd{border:1px solid var(--line);border-bottom-width:2px;border-radius:4px;padding:0 4px;font-size:11px;color:var(--mut)}
+@media (max-width:860px){
+ .wrap{grid-template-columns:1fr}#menu{display:inline-block}
+ aside{position:fixed;left:0;top:53px;width:290px;z-index:6;transform:translateX(-100%);transition:transform .2s}
+ aside.open{transform:none;box-shadow:8px 0 24px #010409}
+ header .lbl{display:none}main{padding:14px 12px 120px}
+ li .act{opacity:1}
+ .head{flex-direction:column}.tools{margin-left:0}.head h2{font-size:17px}
+ #selbar{left:8px;right:8px;transform:none;flex-wrap:wrap;justify-content:center}
+}
+</style>
+</head>
+<body>
+<header>
+  <button class="btn" id="menu" aria-label="Categories">☰</button>
+  <h1><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M1 3.5A1.5 1.5 0 0 1 2.5 2h3.6l1.5 1.5h5.9A1.5 1.5 0 0 1 15 5v7.5a1.5 1.5 0 0 1-1.5 1.5h-11A1.5 1.5 0 0 1 1 12.5z"/></svg><span class="lbl">OpenWeb Directory</span></h1>
+  <input id="q" type="search" placeholder="Search links…  (press /)" aria-label="Search" autocomplete="off">
+  <span class="grow"></span>
+  <button class="btn" id="bAdd">+ <span class="lbl">Add link</span></button>
+  <button class="btn" id="bImp">⇪ <span class="lbl">Import</span></button>
+  <button class="btn" id="bExp">⇩ <span class="lbl">Export</span></button>
+</header>
+<div class="wrap">
+  <aside id="side">
+    <div class="stat" id="stat">Loading…</div>
+    <input type="search" id="cf" placeholder="Filter categories" aria-label="Filter categories">
+    <nav id="cats"></nav>
+  </aside>
+  <main id="main"></main>
+</div>
+
+<div id="selbar" role="region" aria-label="Selection">
+  <span id="selinfo"></span>
+  <button class="btn sm" id="sExp">Export selected</button>
+  <button class="btn sm" id="sMove">Move…</button>
+  <button class="btn sm danger" id="sDel">Remove selected</button>
+  <button class="btn sm" id="sClr">Clear</button>
+</div>
+<div id="toast" role="status"></div>
+<datalist id="dlCats"></datalist><datalist id="dlSecs"></datalist>
+
+<dialog id="dImp"><form method="dialog" id="fImp">
+  <h3>Import links</h3>
+  <div class="drop" id="drop">Drop files here or <label style="display:inline;color:var(--acc);cursor:pointer">choose files<input type="file" id="files" multiple hidden accept=".json,.html,.htm,.opml,.xml,.csv,.tsv,.txt,.md"></label>
+    <div class="note" style="margin-top:6px">OpenWeb JSON · bookmarks HTML from any browser · Firefox JSON backup · Chrome “Bookmarks” file · Fraidycat JSON · OPML · CSV (Raindrop) · URL lists</div>
+    <div id="flist" class="note"></div></div>
+  <label>…or paste links (one URL per line, optionally “URL | Title”) or file contents
+    <textarea id="paste" rows="4" placeholder="https://example.org | Example"></textarea></label>
+  <div class="row">
+    <label>Category for links without one<input type="text" id="iCat" list="dlCats" placeholder="Unsorted"></label>
+    <label>Section for links without one<input type="text" id="iSec" placeholder="General"></label>
+  </div>
+  <label class="opt" style="color:var(--fg)"><input type="checkbox" id="iUpd"><span>Move links I already have to the category and section given in the file<small>Off: links already in your directory are left where they are and skipped.</small></span></label>
+  <div class="log" id="ilog"></div>
+  <div class="foot"><button class="btn" value="cancel" formnovalidate>Close</button><button class="btn pri" id="iGo" value="default">Import</button></div>
+</form></dialog>
+
+<dialog id="dLink"><form method="dialog" id="fLink">
+  <h3 id="lTitle">Add a link</h3>
+  <label>Web address<input type="url" id="lUrl" required placeholder="https://"></label>
+  <label>Title<input type="text" id="lT"></label>
+  <label>Description<textarea id="lD" rows="2"></textarea></label>
+  <div class="row">
+    <label>Category<input type="text" id="lC" list="dlCats" placeholder="Unsorted"></label>
+    <label>Section<input type="text" id="lS" list="dlSecs" placeholder="General"></label>
+  </div>
+  <label>Tags (comma-separated)<input type="text" id="lTags"></label>
+  <label class="opt" style="color:var(--fg)"><input type="checkbox" id="lB"><span>Mark as possibly broken</span></label>
+  <div class="foot"><button class="btn" value="cancel" formnovalidate>Cancel</button><button class="btn pri" value="default">Save</button></div>
+</form></dialog>
+
+<dialog id="dExp"><form method="dialog" id="fExp">
+  <h3>Export bookmarks</h3>
+  <div><div class="note" style="margin-bottom:6px">What to export</div><div class="opts" id="eScope"></div></div>
+  <div><div class="note" style="margin-bottom:6px">Format</div><div class="opts" id="eFmt"></div></div>
+  <label>Top folder / title<input type="text" id="eTitle" value="OpenWeb Directory"></label>
+  <div class="foot"><button class="btn" value="cancel" formnovalidate>Cancel</button><button class="btn pri" value="default" id="eGo">Download</button></div>
+</form></dialog>
+
+<dialog id="dMove"><form method="dialog" id="fMove">
+  <h3 id="mTitle">Move</h3>
+  <div class="row">
+    <label>Category<input type="text" id="mC" list="dlCats" required></label>
+    <label>Section<input type="text" id="mS" list="dlSecs" required></label>
+  </div>
+  <p class="note" id="mNote" style="margin:0"></p>
+  <div class="foot"><button class="btn" value="cancel" formnovalidate>Cancel</button><button class="btn pri" value="default">Save</button></div>
+</form></dialog>
+
+<dialog id="dAsk"><form method="dialog">
+  <h3 id="askT">Are you sure?</h3>
+  <p class="note" id="askM" style="margin:0;font-size:13px;color:var(--fg)"></p>
+  <div class="foot"><button class="btn" value="no">Cancel</button><button class="btn danger" value="yes" id="askY">Remove</button></div>
+</form></dialog>
+
+<script>
+"use strict";
+const $=s=>document.querySelector(s);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const SEP='\u001f';
+let cats=[],cur=null,searchQ='',stats={links:0},formats=[],ENV={desktop:false};
+/* In-page confirmation (native confirm() is unreliable inside desktop webviews). */
+function ask(msg,yes='Remove'){return new Promise(res=>{const d=$('#dAsk');$('#askM').textContent=msg;$('#askY').textContent=yes;
+  d.onclose=()=>res(d.returnValue==='yes');d.returnValue='';d.showModal();d.querySelector('button[value=no]').focus()})}
+const sel={ids:new Set(),secs:new Set(),cats:new Set()};
+const secCache=new Map();
+
+async function api(path,opt={}){
+  const r=await fetch(path,opt);
+  const ct=r.headers.get('content-type')||'';
+  if(!r.ok){let m=r.statusText;try{m=(await r.json()).error||m}catch{}throw new Error(m)}
+  return ct.includes('application/json')&&!opt.raw?r.json():r;
+}
+const post=(p,b)=>api(p,{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify(b)});
+function toast(t){const e=$('#toast');e.textContent=t;e.classList.add('on');clearTimeout(e._t);e._t=setTimeout(()=>e.classList.remove('on'),2200)}
+const host=u=>{try{return new URL(u).hostname.replace(/^www\./,'')}catch{return u}};
+
+async function refresh(keep=true){
+  [stats,cats]=await Promise.all([api('/api/stats'),api('/api/categories')]);
+  $('#stat').textContent=stats.links?`${stats.links.toLocaleString()} links · ${stats.categories} categories · ${stats.sections.toLocaleString()} sections`:'Empty directory';
+  $('#dlCats').innerHTML=cats.map(c=>`<option value="${esc(c.name)}">`).join('');
+  if(!keep||(cur&&!cats.find(c=>c.name===cur)))cur=null;
+  secCache.clear();
+  side();render();
+}
+function side(){
+  const f=$('#cf').value.toLowerCase();
+  $('#cats').innerHTML=cats.filter(c=>!f||c.name.toLowerCase().includes(f)).map(c=>`<button class="cat${c.name===cur&&!searchQ?' on':''}" data-c="${esc(c.name)}"><span>${esc(c.name)}</span><span class="n">${c.count.toLocaleString()}</span></button>`).join('')||(cats.length?'<div class="stat">No match</div>':'');
+}
+$('#cats').addEventListener('click',e=>{const b=e.target.closest('.cat');if(!b)return;cur=b.dataset.c;searchQ='';$('#q').value='';location.hash=encodeURIComponent(cur);$('#side').classList.remove('open');side();render();window.scrollTo(0,0)});
+$('#cf').addEventListener('input',side);
+$('#menu').onclick=()=>$('#side').classList.toggle('open');
+
+function linkRow(l,showLoc){
+  const on=sel.ids.has(l.id)||sel.secs.has(l.category+SEP+l.section)||sel.cats.has(l.category);
+  return `<li data-id="${l.id}" class="${on?'sel':''}"><input type="checkbox" class="ck" ${on?'checked':''} aria-label="Select">
+  <div class="lk"><div class="tt"><a href="${esc(l.url)}" target="_blank" rel="noopener noreferrer">${esc(l.title||l.url)}</a><span class="host">${esc(host(l.url))}</span>
+  ${l.broken?'<span class="tag warn">may be broken</span>':''}${showLoc?`<span class="tag loc">${esc(l.category)} › ${esc(l.section)}</span>`:''}${(l.tags||[]).map(t=>`<span class="tag">#${esc(t)}</span>`).join('')}</div>
+  ${l.description?`<div class="d">${esc(l.description)}</div>`:''}</div>
+  <span class="act"><button class="ico ed" title="Edit">✎</button><button class="ico del" title="Remove">✕</button></span></li>`;
+}
+
+async function render(){
+  const m=$('#main');
+  if(!stats.links){
+    m.innerHTML=`<div class="empty"><h2>Your directory is empty</h2>
+    <p>Import a link collection or your browser bookmarks, or add links one at a time.<br>
+    Tip: the repository includes <b>data/openweb-directory.json</b> — about 80,000 links in 89 categories — ready to import.</p>
+    <div class="btns"><button class="btn pri" onclick="openImport()">⇪ Import a file</button><button class="btn" onclick="openLink()">+ Add a link</button></div>
+    <p class="note" style="margin-top:18px">Everything stays on this computer, in one SQLite file. Press <kbd>/</kbd> to search.</p></div>`;
+    return;
+  }
+  if(searchQ)return renderSearch(0);
+  if(!cur)cur=decodeURIComponent(location.hash.slice(1))||cats[0]?.name;
+  const c=cats.find(x=>x.name===cur)||cats[0];cur=c.name;side();
+  const secs=await api('/api/sections?category='+encodeURIComponent(c.name));
+  if(c.name!==cur)return;
+  $('#dlSecs').innerHTML=secs.map(s=>`<option value="${esc(s.name)}">`).join('');
+  const open=secs.length<=8;
+  const cOn=sel.cats.has(c.name);
+  m.innerHTML=`<div class="head"><div><h2><input type="checkbox" id="ckCat" ${cOn?'checked':''} title="Select the whole category">${esc(c.name)}</h2>
+   <p>${c.description?esc(c.description)+' ':''}${c.count.toLocaleString()} links in ${secs.length.toLocaleString()} sections.</p></div>
+   <div class="tools"><button class="btn sm" id="xAll">Expand all</button><button class="btn sm" id="rnCat">Rename</button><button class="btn sm danger" id="rmCat">Remove category</button></div></div>
+   ${secs.map(s=>{const k=c.name+SEP+s.name,on=cOn||sel.secs.has(k);return `<details class="sec" data-s="${esc(s.name)}" ${open?'open':''}><summary><span class="car">▸</span><input type="checkbox" class="cks" ${on?'checked':''} title="Select the whole section"><span class="t">${esc(s.name)}</span><span class="n">${s.count}</span><span class="act"><button class="ico rns" title="Rename or move section">✎</button><button class="ico del rms" title="Remove section">✕</button></span></summary><ul class="links"></ul></details>`}).join('')}`;
+  m.querySelectorAll('details.sec').forEach(d=>{d.addEventListener('toggle',()=>{if(d.open)fillSec(d)});if(d.open)fillSec(d)});
+  $('#xAll').onclick=()=>m.querySelectorAll('details.sec').forEach(d=>d.open=true);
+  $('#ckCat').onchange=e=>{e.target.checked?sel.cats.add(c.name):sel.cats.delete(c.name);[...sel.secs].forEach(k=>k.startsWith(c.name+SEP)&&sel.secs.delete(k));syncChecks();updSel()};
+  $('#rmCat').onclick=async()=>{if(!await ask(`Remove the whole category “${c.name}” and its ${c.count.toLocaleString()} links?`))return;const r=await post('/api/delete',{categories:[c.name]});toast(`Removed ${r.removed} links`);sel.cats.delete(c.name);cur=null;location.hash='';refresh()};
+  $('#rnCat').onclick=()=>openMove({mode:'cat',cat:c.name});
+}
+async function fillSec(d){
+  const ul=d.querySelector('ul');if(ul.dataset.done)return;ul.dataset.done=1;
+  ul.innerHTML='<li class="note">Loading…</li>';
+  const r=await api(`/api/links?limit=5000&category=${encodeURIComponent(cur)}&section=${encodeURIComponent(d.dataset.s)}`);
+  r.items.forEach(l=>secCache.set(l.id,l));
+  ul.innerHTML=r.items.map(l=>linkRow(l)).join('');
+}
+let sOff=0,sItems=[];
+async function renderSearch(off){
+  const m=$('#main');const q=searchQ;
+  const r=await api(`/api/links?limit=200&offset=${off}&q=${encodeURIComponent(q)}`);
+  if(q!==searchQ)return;
+  r.items.forEach(l=>secCache.set(l.id,l));
+  sItems=off?sItems.concat(r.items):r.items;sOff=off+r.items.length;
+  m.innerHTML=`<div class="head"><div><h2>${r.total.toLocaleString()} results</h2><p>for “${esc(q)}” across all categories. Clear the search to browse.</p></div>
+   <div class="tools"><button class="btn sm" id="selAllRes">Select shown</button></div></div>
+   ${sItems.length?`<details class="sec" open><summary><span class="t">Matches</span><span class="n">${r.total}</span></summary><ul class="links">${sItems.map(l=>linkRow(l,true)).join('')}</ul></details>`:'<div class="empty">No links match. Try fewer or different words.</div>'}
+   ${sOff<r.total?`<div class="more"><button class="btn" id="smore">Show more (${(r.total-sOff).toLocaleString()} left)</button></div>`:''}`;
+  if($('#smore'))$('#smore').onclick=()=>renderSearch(sOff);
+  if($('#selAllRes'))$('#selAllRes').onclick=()=>{sItems.forEach(l=>sel.ids.add(l.id));syncChecks();updSel()};
+}
+let qt;$('#q').addEventListener('input',e=>{clearTimeout(qt);qt=setTimeout(()=>{searchQ=e.target.value.trim();side();render()},220)});
+document.addEventListener('keydown',e=>{if(e.key==='/'&&!/INPUT|TEXTAREA/.test(document.activeElement.tagName)&&!document.querySelector('dialog[open]')){e.preventDefault();$('#q').focus()}});
+
+/* ---- selection ---- */
+function syncChecks(){
+  document.querySelectorAll('details.sec[data-s]').forEach(d=>{const k=cur+SEP+d.dataset.s;d.querySelector('.cks').checked=sel.cats.has(cur)||sel.secs.has(k)});
+  document.querySelectorAll('ul.links li[data-id]').forEach(li=>{const l=secCache.get(+li.dataset.id);const on=sel.ids.has(+li.dataset.id)||(l&&(sel.secs.has(l.category+SEP+l.section)||sel.cats.has(l.category)));li.classList.toggle('sel',!!on);li.querySelector('.ck').checked=!!on});
+}
+const scope=()=>({ids:[...sel.ids],sections:[...sel.secs].map(k=>k.split(SEP)),categories:[...sel.cats]});
+const anySel=()=>sel.ids.size+sel.secs.size+sel.cats.size>0;
+let ct;
+async function updSel(){
+  $('#selbar').classList.toggle('on',anySel());
+  if(!anySel())return;
+  clearTimeout(ct);ct=setTimeout(async()=>{const r=await post('/api/count',scope());const parts=[];
+    if(sel.cats.size)parts.push(sel.cats.size+' categor'+(sel.cats.size>1?'ies':'y'));if(sel.secs.size)parts.push(sel.secs.size+' section'+(sel.secs.size>1?'s':''));if(sel.ids.size)parts.push(sel.ids.size+' link'+(sel.ids.size>1?'s':''));
+    $('#selinfo').innerHTML=`<b>${r.count.toLocaleString()}</b> links selected <span class="note">(${parts.join(' + ')})</span>`},120);
+}
+function clearSel(){sel.ids.clear();sel.secs.clear();sel.cats.clear();syncChecks();updSel()}
+$('#main').addEventListener('click',async e=>{
+  const t=e.target;
+  if(t.classList.contains('cks')){e.stopPropagation();const d=t.closest('details');const k=cur+SEP+d.dataset.s;
+    if(sel.cats.has(cur)){sel.cats.delete(cur);for(const s of document.querySelectorAll('details.sec[data-s]'))if(s!==d)sel.secs.add(cur+SEP+s.dataset.s);$('#ckCat').checked=false}
+    else t.checked?sel.secs.add(k):sel.secs.delete(k);
+    syncChecks();updSel();return}
+  if(t.closest('summary .act')){e.preventDefault();const d=t.closest('details');const s=d.dataset.s;
+    if(t.classList.contains('rms')){const n=d.querySelector('summary .n').textContent;if(!await ask(`Remove the section “${s}” and its ${n} links?`))return;
+      const r=await post('/api/delete',{sections:[[cur,s]]});sel.secs.delete(cur+SEP+s);toast(`Removed ${r.removed} links`);refresh()}
+    if(t.classList.contains('rns'))openMove({mode:'sec',cat:cur,sec:s});
+    return}
+  const li=t.closest('li[data-id]');if(!li)return;const id=+li.dataset.id;
+  if(t.classList.contains('ck')){
+    const l=secCache.get(id);
+    if(l&&(sel.cats.has(l.category)||sel.secs.has(l.category+SEP+l.section))&&!t.checked){
+      // un-ticking one link inside a ticked section: switch to per-link selection for that section
+      const lis=[...li.parentElement.querySelectorAll('li[data-id]')].map(x=>+x.dataset.id);
+      if(sel.cats.has(l.category)){sel.cats.delete(l.category);for(const s of document.querySelectorAll('details.sec[data-s]'))if(s.dataset.s!==l.section)sel.secs.add(l.category+SEP+s.dataset.s)}
+      sel.secs.delete(l.category+SEP+l.section);lis.forEach(x=>x!==id&&sel.ids.add(x));
+    }else t.checked?sel.ids.add(id):sel.ids.delete(id);
+    syncChecks();updSel();return}
+  if(t.classList.contains('del')){const l=secCache.get(id);if(!await ask(`Remove “${l?.title||l?.url}”?`))return;
+    await api('/api/links/'+id,{method:'DELETE'});sel.ids.delete(id);li.remove();toast('Removed');
+    const [s,c]=await Promise.all([api('/api/stats'),api('/api/categories')]);stats=s;cats=c;$('#stat').textContent=`${stats.links.toLocaleString()} links · ${stats.categories} categories · ${stats.sections.toLocaleString()} sections`;side();updSel();
+    if(!stats.links)render();return}
+  if(t.classList.contains('ed'))openLink(secCache.get(id));
+});
+$('#sClr').onclick=clearSel;
+$('#sDel').onclick=async()=>{const r=await post('/api/count',scope());if(!await ask(`Remove ${r.count.toLocaleString()} selected links? This cannot be undone (export them first if unsure).`))return;
+  const d=await post('/api/delete',scope());toast(`Removed ${d.removed} links`);clearSel();refresh()};
+$('#sExp').onclick=()=>openExport('sel');
+$('#sMove').onclick=()=>openMove({mode:'sel'});
+
+/* ---- import ---- */
+let pending=[];
+function openImport(){pending=[];$('#flist').textContent='';$('#paste').value='';$('#ilog').innerHTML='';$('#dImp').showModal()}
+$('#bImp').onclick=openImport;
+$('#files').onchange=e=>{pending=[...e.target.files];$('#flist').textContent=pending.map(f=>f.name).join(', ')};
+const drop=$('#drop');
+['dragenter','dragover'].forEach(ev=>drop.addEventListener(ev,e=>{e.preventDefault();drop.classList.add('over')}));
+['dragleave','drop'].forEach(ev=>drop.addEventListener(ev,e=>{e.preventDefault();drop.classList.remove('over')}));
+drop.addEventListener('drop',e=>{pending=[...e.dataTransfer.files];$('#flist').textContent=pending.map(f=>f.name).join(', ')});
+$('#fImp').addEventListener('submit',async e=>{
+  if(e.submitter&&e.submitter.value!=='default')return;e.preventDefault();
+  const jobs=pending.map(f=>({name:f.name,body:f}));const p=$('#paste').value.trim();if(p)jobs.push({name:'pasted.txt',body:p});
+  if(!jobs.length){$('#ilog').innerHTML='<span class="err">Choose a file or paste some links first.</span>';return}
+  const log=$('#ilog');log.innerHTML='';$('#iGo').disabled=true;
+  for(const j of jobs){
+    log.innerHTML+=`${esc(j.name)}: importing…\n`;
+    try{const q=new URLSearchParams({filename:j.name,category:$('#iCat').value,section:$('#iSec').value,update:$('#iUpd').checked});
+      const r=await api('/api/import?'+q,{method:'POST',body:j.body});
+      log.innerHTML=log.innerHTML.replace(/importing…\n$/,'')+`<span class="ok">${esc(r.format)} — ${r.added.toLocaleString()} added</span>${r.updated?`, ${r.updated} moved`:''}${r.skipped_duplicates?`, ${r.skipped_duplicates.toLocaleString()} already present`:''}${r.invalid?`, ${r.invalid} not valid web addresses`:''}\n`}
+    catch(err){log.innerHTML=log.innerHTML.replace(/importing…\n$/,'')+`<span class="err">${esc(err.message)}</span>\n`}
+  }
+  $('#iGo').disabled=false;pending=[];$('#paste').value='';$('#files').value='';await refresh();
+});
+
+/* ---- add / edit ---- */
+let editing=null;
+function openLink(l){editing=l||null;$('#lTitle').textContent=l?'Edit link':'Add a link';
+  $('#lUrl').value=l?.url||'';$('#lT').value=l?.title||'';$('#lD').value=l?.description||'';$('#lC').value=l?.category||(searchQ?'':cur||'');$('#lS').value=l?.section||'';$('#lTags').value=(l?.tags||[]).join(', ');$('#lB').checked=!!l?.broken;
+  $('#dLink').showModal();$('#lUrl').focus()}
+$('#bAdd').onclick=()=>openLink();
+$('#lC').addEventListener('change',async e=>{const s=await api('/api/sections?category='+encodeURIComponent(e.target.value));$('#dlSecs').innerHTML=s.map(x=>`<option value="${esc(x.name)}">`).join('')});
+$('#fLink').addEventListener('submit',async e=>{
+  if(e.submitter&&e.submitter.value!=='default')return;e.preventDefault();
+  const b={url:$('#lUrl').value,title:$('#lT').value,description:$('#lD').value,category:$('#lC').value,section:$('#lS').value,tags:$('#lTags').value.split(','),broken:$('#lB').checked};
+  try{if(editing){await api('/api/links/'+editing.id,{method:'PUT',headers:{'content-type':'application/json'},body:JSON.stringify(b)});toast('Saved')}
+    else{const r=await post('/api/links',b);toast(r.added?'Added':r.reason)}
+    $('#dLink').close();if(!editing&&!searchQ)cur=b.category.trim()||'Unsorted';refresh()}
+  catch(err){toast(err.message)}
+});
+
+/* ---- move / rename ---- */
+let moving=null;
+function openMove(m){moving=m;
+  const t={sel:'Move selected links',sec:'Rename or move section',cat:'Rename category'}[m.mode];$('#mTitle').textContent=t;
+  $('#mC').value=m.cat||cur||'';$('#mS').value=m.sec||'';$('#mS').parentElement.style.display=m.mode==='cat'?'none':'';$('#mS').required=m.mode!=='cat';
+  $('#mNote').textContent=m.mode==='cat'?'Renaming to an existing category merges the two.':m.mode==='sec'?'Change the category to move the section; use an existing name to merge.':'All selected links go to this category and section.';
+  $('#dMove').showModal()}
+$('#fMove').addEventListener('submit',async e=>{
+  if(e.submitter&&e.submitter.value!=='default')return;e.preventDefault();
+  const C=$('#mC').value.trim(),S=$('#mS').value.trim();
+  try{
+    if(moving.mode==='sel'){const r=await post('/api/move',{scope:scope(),category:C,section:S});toast(`Moved ${r.moved} links`);clearSel();cur=C}
+    else if(moving.mode==='sec'){await post('/api/rename',{category:moving.cat,section:moving.sec,new_category:C,new_section:S});toast('Saved');cur=C}
+    else{await post('/api/rename',{category:moving.cat,new_category:C});toast('Renamed');cur=C;sel.cats.delete(moving.cat)}
+    location.hash=encodeURIComponent(cur);$('#dMove').close();refresh()}
+  catch(err){toast(err.message)}
+});
+
+/* ---- export ---- */
+async function openExport(pref){
+  if(!formats.length)formats=await api('/api/formats');
+  const n=anySel()?(await post('/api/count',scope())).count:0;
+  const curC=cats.find(c=>c.name===cur);
+  const opts=[['all',`Everything <small>${stats.links.toLocaleString()} links in ${stats.categories} categories</small>`]];
+  if(curC&&!searchQ)opts.push(['cat',`This category: ${esc(curC.name)} <small>${curC.count.toLocaleString()} links</small>`]);
+  if(n)opts.push(['sel',`Selection <small>${n.toLocaleString()} links you ticked</small>`]);
+  const def=pref==='sel'&&n?'sel':n?'sel':'all';
+  $('#eScope').innerHTML=opts.map(([v,l])=>`<label class="opt"><input type="radio" name="sc" value="${v}" ${v===def?'checked':''}><span>${l}</span></label>`).join('');
+  $('#eFmt').innerHTML=formats.map((f,i)=>`<label class="opt"><input type="radio" name="fm" value="${f.id}" ${i===0?'checked':''}><span>${esc(f.name)}<small>${esc(f.help)}</small></span></label>`).join('');
+  $('#dExp').showModal();
+}
+$('#bExp').onclick=()=>stats.links?openExport():toast('Nothing to export yet');
+$('#fExp').addEventListener('submit',async e=>{
+  if(e.submitter&&e.submitter.value!=='default')return;e.preventDefault();
+  const sc=document.querySelector('input[name=sc]:checked').value,fm=document.querySelector('input[name=fm]:checked').value;
+  const s=sc==='all'?{all:true}:sc==='cat'?{categories:[cur]}:scope();
+  $('#eGo').disabled=true;
+  try{const r=await api('/api/export',{method:'POST',raw:true,headers:{'content-type':'application/json'},body:JSON.stringify({format:fm,scope:s,title:$('#eTitle').value})});
+    if((r.headers.get('content-type')||'').includes('application/json')){const j=await r.json();
+      if(j.cancelled){$('#eGo').disabled=false;return}
+      toast(`Saved ${j.count.toLocaleString()} links to ${j.saved}`);$('#dExp').close();$('#eGo').disabled=false;return}
+    const name=(r.headers.get('content-disposition')||'').match(/filename="([^"]+)"/)?.[1]||'export';
+    const blob=await r.blob();const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),4000);
+    toast(`Exported ${r.headers.get('x-link-count')} links`);$('#dExp').close()}
+  catch(err){toast(err.message)}
+  $('#eGo').disabled=false;
+});
+
+window.addEventListener('hashchange',()=>{const h=decodeURIComponent(location.hash.slice(1));if(h&&h!==cur&&cats.find(c=>c.name===h)){cur=h;searchQ='';$('#q').value='';side();render()}});
+/* Desktop window: open links in the system browser and show where the library lives. */
+document.addEventListener('click',e=>{const a=e.target.closest('a[href]');if(!a||!ENV.desktop)return;
+  const u=a.getAttribute('href');if(!/^(https?|ftp|gemini):/i.test(u))return;e.preventDefault();post('/api/open',{url:u}).catch(err=>toast(err.message))});
+api('/api/env').then(e=>{ENV=e;if(e.library){const f=document.createElement('div');f.className='stat';f.style.cssText='margin-top:14px;border-top:1px solid var(--line);padding-top:10px;overflow-wrap:anywhere';
+  f.textContent=`v${e.version} · library: ${e.library}`;$('#side').appendChild(f)}}).catch(()=>{});
+refresh(false).catch(e=>{$('#main').innerHTML=`<div class="empty"><h2>Could not reach the app</h2><p>${esc(e.message)}</p></div>`});
+</script>
+</body>
+</html>

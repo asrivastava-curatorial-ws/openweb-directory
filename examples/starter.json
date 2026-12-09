@@ -1,0 +1,40 @@
+{
+  "format": "openweb-directory",
+  "version": 1,
+  "title": "Example: a small science-museum starter set",
+  "description": "Shows every field of the OpenWeb Directory JSON format.",
+  "license": "CC0-1.0",
+  "categories": [
+    {
+      "name": "Science & Space",
+      "description": "Simulations, data and outreach for science communication.",
+      "sections": [
+        {
+          "name": "Simulations",
+          "links": [
+            { "url": "https://phet.colorado.edu", "title": "PhET Simulations", "description": "Free interactive physics, chemistry and maths simulations", "tags": ["physics", "teaching"] },
+            { "url": "https://stellarium-web.org", "title": "Stellarium Web", "description": "Planetarium in the browser" }
+          ]
+        },
+        {
+          "name": "Space agencies › India",
+          "links": [
+            { "url": "https://www.isro.gov.in", "title": "ISRO" }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Museums, Libraries & Heritage",
+      "sections": [
+        {
+          "name": "Open collections",
+          "links": [
+            { "url": "https://www.europeana.eu", "title": "Europeana" },
+            { "url": "https://example.invalid/old-page", "title": "A page that used to work", "broken": true }
+          ]
+        }
+      ]
+    }
+  ]
+}

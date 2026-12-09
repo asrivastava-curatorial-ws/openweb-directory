@@ -1,0 +1,134 @@
+name: build
+
+# Every push and pull request: test, build the CLI and the desktop app (artifacts kept 14 days).
+# Pushing a tag such as v0.2.0: also create a GitHub Release and attach installers, binaries and the JSON.
+
+on:
+  push:
+    branches: [main]
+    tags: ["v*"]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+env:
+  CARGO_TERM_COLOR: always
+
+jobs:
+  release:
+    if: startsWith(github.ref, 'refs/tags/v')
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Create the release (once)
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release view "$GITHUB_REF_NAME" >/dev/null 2>&1 || \
+          gh release create "$GITHUB_REF_NAME" --title "OpenWeb Directory $GITHUB_REF_NAME" --generate-notes
+          gzip -k9 data/openweb-directory.json
+          gh release upload "$GITHUB_REF_NAME" data/openweb-directory.json data/openweb-directory.json.gz --clobber
+
+  desktop:
+    needs: release
+    if: ${{ !cancelled() && (needs.release.result == 'success' || needs.release.result == 'skipped') }}
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - os: ubuntu-22.04          # older glibc = the .deb/.AppImage run on more distros
+            target: x86_64-unknown-linux-gnu
+          - os: ubuntu-22.04-arm
+            target: aarch64-unknown-linux-gnu
+          - os: windows-latest
+            target: x86_64-pc-windows-msvc
+          - os: macos-latest
+            target: aarch64-apple-darwin
+          - os: macos-latest
+            target: x86_64-apple-darwin
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v4
+      - name: Linux build dependencies
+        if: runner.os == 'Linux'
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y libwebkit2gtk-4.1-dev libgtk-3-dev libayatana-appindicator3-dev librsvg2-dev patchelf
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          targets: ${{ matrix.target }}
+      - uses: Swatinem/rust-cache@v2
+        with:
+          key: desktop-${{ matrix.target }}
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Build installers
+        working-directory: desktop
+        shell: bash
+        run: npx --yes @tauri-apps/cli@^2 build --target ${{ matrix.target }}
+      - name: Collect installers
+        shell: bash
+        run: |
+          shopt -s nullglob
+          b=target/${{ matrix.target }}/release/bundle
+          mkdir -p out
+          cp $b/deb/*.deb $b/rpm/*.rpm $b/appimage/*.AppImage $b/msi/*.msi $b/nsis/*.exe $b/dmg/*.dmg out/ 2>/dev/null || true
+          ls -la out
+      - uses: actions/upload-artifact@v4
+        with:
+          name: desktop-${{ matrix.target }}
+          path: out/*
+          retention-days: 14
+      - name: Attach to release
+        if: startsWith(github.ref, 'refs/tags/v')
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh release upload "$GITHUB_REF_NAME" out/* --clobber
+
+  cli:
+    needs: release
+    if: ${{ !cancelled() && (needs.release.result == 'success' || needs.release.result == 'skipped') }}
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { os: ubuntu-22.04,     target: x86_64-unknown-linux-gnu,  bin: openweb-directory }
+          - { os: ubuntu-22.04-arm, target: aarch64-unknown-linux-gnu, bin: openweb-directory }
+          - { os: windows-latest,   target: x86_64-pc-windows-msvc,    bin: openweb-directory.exe }
+          - { os: macos-latest,     target: aarch64-apple-darwin,      bin: openweb-directory }
+          - { os: macos-latest,     target: x86_64-apple-darwin,       bin: openweb-directory }
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          targets: ${{ matrix.target }}
+      - uses: Swatinem/rust-cache@v2
+        with:
+          key: cli-${{ matrix.target }}
+      - name: Test
+        if: matrix.target != 'x86_64-apple-darwin'
+        run: cargo test --release -p openweb-directory
+      - run: cargo build --release -p openweb-directory --target ${{ matrix.target }}
+      - name: Package
+        shell: bash
+        run: |
+          name=openweb-directory-cli-${{ matrix.target }}
+          mkdir "$name"
+          cp target/${{ matrix.target }}/release/${{ matrix.bin }} README.md LICENSE "$name"/
+          if [[ "${{ runner.os }}" == Windows ]]; then 7z a "$name.zip" "$name" >/dev/null; else tar czf "$name.tar.gz" "$name"; fi
+      - uses: actions/upload-artifact@v4
+        with:
+          name: cli-${{ matrix.target }}
+          path: openweb-directory-cli-${{ matrix.target }}.*
+          retention-days: 14
+      - name: Attach to release
+        if: startsWith(github.ref, 'refs/tags/v')
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh release upload "$GITHUB_REF_NAME" openweb-directory-cli-${{ matrix.target }}.* --clobber

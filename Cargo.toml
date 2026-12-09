@@ -1,0 +1,42 @@
+[package]
+name = "openweb-directory"
+version = "0.2.0"
+edition = "2021"
+description = "A small, offline, open-source web directory: import bookmarks and link collections, browse, search, prune and export them."
+license = "GPL-3.0-or-later"
+readme = "README.md"
+keywords = ["bookmarks", "directory", "links", "startpage", "offline"]
+categories = ["command-line-utilities", "web-programming"]
+rust-version = "1.80"
+
+[lib]
+name = "openweb_directory"
+path = "src/lib.rs"
+
+[[bin]]
+name = "openweb-directory"
+path = "src/main.rs"
+
+[workspace]
+members = [".", "desktop"]
+
+[dependencies]
+axum = "0.8"
+tokio = { version = "1", features = ["rt-multi-thread", "macros", "net", "signal", "fs"] }
+rusqlite = { version = "0.37", features = ["bundled"] }
+serde = { version = "1", features = ["derive"] }
+serde_json = { version = "1", features = ["preserve_order"] }
+clap = { version = "4", features = ["derive", "env"] }
+directories = "6"
+webbrowser = "1"
+regex = "1"
+csv = "1"
+quick-xml = "0.38"
+url = "2"
+anyhow = "1"
+
+[profile.release]
+opt-level = 3
+lto = "thin"
+codegen-units = 1
+strip = true
