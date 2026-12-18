@@ -8,7 +8,7 @@ A small, offline, open-source web directory. Collect links from many places, the
 - **Exports** everything or just what you select, for Firefox, Chrome, Edge, Safari and Brave, for Fraidycat, feed readers, Raindrop.io, spreadsheets, Markdown or plain text.
 - **Desktop app or command line:** a native window (Tauri) for Linux, Windows and macOS, plus a ~6 MB command-line program that can also serve the same UI to your browser. Your library is one SQLite file shared by both. Nothing is sent anywhere.
 
-A ready-made collection of **79,500 links in 89 categories** is in [`data/openweb-directory.json`](data/openweb-directory.json). It spans OSINT, security, programming, AI, science, medicine, law, education, arts, crafts, travel, survival and much more, and you can import it in one step.
+A ready-made collection of **79,505 links in 89 categories** is in [`data/openweb-directory.json`](data/openweb-directory.json). It spans OSINT, security, programming, AI, science, medicine, law, education, arts, crafts, travel, survival and much more, and you can import it in one step.
 
 ## Install
 
